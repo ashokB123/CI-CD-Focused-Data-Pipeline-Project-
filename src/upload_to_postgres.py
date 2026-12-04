@@ -271,7 +271,7 @@ def load_to_postgres():
     # 4. Create and flatten DataFrame
     spark_df = create_flat_dataframe(spark, data, schema)
 
-    # 5. Connect to PostgreSQL and load data (using 'with' for proper resource management)
+    # 5. Connect to PostgreSQL and load data
     with connect_postgres() as conn:
         with conn.cursor() as cursor:
             insert_data_to_postgres(conn, cursor, spark_df)
