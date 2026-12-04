@@ -13,5 +13,5 @@ variable "aws_profile" {
 variable "bucket_name" {
   description = "Raw data bucket name"
   type        = string
-  default     = "xxxxxx" #change this
+  default     = "third-cicd-raw-data-2026"
 }
