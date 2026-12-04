@@ -2,20 +2,18 @@ import pytest
 from unittest.mock import MagicMock
 import os
 import json
-import requests 
-
-# Adjust the path to import the module from the src directory
+import requests
 import sys
-sys.path.insert(0, '/opt/airflow/src')
+from pathlib import Path
 
-# Import functions from your script
+# Find the src folder relative to this test file
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
 from get_data import fetch_api_data, upload_to_s3, get_and_upload_to_s3, NUM_OF_RESULTS, url
 
-# --- Fixtures for Setup ---
 
 @pytest.fixture(autouse=True)
 def set_env_vars():
-    """Sets and unsets environment variables for testing AWS/S3 interactions."""
     os.environ["AWS_ACCESS_KEY_ID"] = "test_access_key"
     os.environ["AWS_SECRET_ACCESS_KEY"] = "test_secret_key"
     os.environ["AWS_REGION"] = "us-east-1"
@@ -26,7 +24,6 @@ def set_env_vars():
     del os.environ["AWS_REGION"]
     del os.environ["S3_BUCKET_NAME"]
 
-# --- Test Functions ---
 
 def test_fetch_api_data_success(mocker):
     mock_response = MagicMock()
@@ -40,6 +37,7 @@ def test_fetch_api_data_success(mocker):
     assert data["results"][0]["name"] == "Test User"
     mock_get.assert_called_once_with(url, timeout=10)
 
+
 def test_fetch_api_data_failure_http_error(mocker):
     mock_response = MagicMock()
     mock_response.status_code = 404
@@ -50,12 +48,14 @@ def test_fetch_api_data_failure_http_error(mocker):
     assert data is None
     mock_get.assert_called_once_with(url, timeout=10)
 
+
 def test_fetch_api_data_failure_connection_error(mocker):
     mock_get = mocker.patch('get_data.requests.get', side_effect=requests.exceptions.ConnectionError("No network"))
 
     data = fetch_api_data(url)
     assert data is None
     mock_get.assert_called_once_with(url, timeout=10)
+
 
 def test_upload_to_s3_success(mocker):
     mock_s3_client = MagicMock()
@@ -71,6 +71,7 @@ def test_upload_to_s3_success(mocker):
         ContentType='application/json'
     )
 
+
 def test_upload_to_s3_failure(mocker):
     mock_s3_client = MagicMock()
     mock_s3_client.put_object.side_effect = Exception("S3 Upload Error")
@@ -79,6 +80,7 @@ def test_upload_to_s3_failure(mocker):
     test_data = {"results": [{"test_key": "test_value"}]}
     with pytest.raises(Exception, match="S3 Upload Error"):
         upload_to_s3(test_data)
+
 
 def test_get_and_upload_to_s3_successful_flow(mocker):
     mock_fetch = mocker.patch('get_data.fetch_api_data', return_value={"results": [{"id": 1, "name": "Success"}]})
@@ -89,6 +91,7 @@ def test_get_and_upload_to_s3_successful_flow(mocker):
     mock_fetch.assert_called_once_with(url)
     mock_upload.assert_called_once()
 
+
 def test_get_and_upload_to_s3_api_fetch_fails(mocker):
     mock_fetch = mocker.patch('get_data.fetch_api_data', return_value=None)
     mock_upload = mocker.patch('get_data.upload_to_s3')
@@ -97,6 +100,7 @@ def test_get_and_upload_to_s3_api_fetch_fails(mocker):
 
     mock_fetch.assert_called_once_with(url)
     mock_upload.assert_not_called()
+
 
 def test_get_and_upload_to_s3_upload_fails(mocker):
     mock_fetch = mocker.patch('get_data.fetch_api_data', return_value={"results": [{"id": 1, "name": "Data"}]})

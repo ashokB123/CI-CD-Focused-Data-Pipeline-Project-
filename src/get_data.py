@@ -1,4 +1,3 @@
-#test
 import json
 import logging
 import requests
@@ -28,8 +27,8 @@ def fetch_api_data(url):
         logger.error(f"Error fetching data from API: {e}")
         return None
 
+
 def upload_to_s3(data):
-    
     data_json_str = json.dumps(data)
     logger.info("Uploading data to S3 bucket...")
     try:
@@ -51,7 +50,6 @@ def upload_to_s3(data):
         raise
 
 
-
 def get_and_upload_to_s3():
     logger.info("Starting main execution...")
 
@@ -60,7 +58,6 @@ def get_and_upload_to_s3():
         logger.error("No data retrieved. Exiting.")
         return
 
-    # Convert raw data to JSON string to upload to S3
     try:
         upload_to_s3(data)
     except Exception:
@@ -68,6 +65,7 @@ def get_and_upload_to_s3():
         return
 
     logger.info("Main execution finished successfully.")
+
 
 if __name__ == "__main__":
     get_and_upload_to_s3()
